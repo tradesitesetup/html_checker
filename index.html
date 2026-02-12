@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visible Text Word Counter</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .input-section {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #333;
+            font-size: 15px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 180px;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: 'Courier New', monospace;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        button {
+            flex: 1;
+            padding: 14px 24px;
+            font-size: 15px;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #666;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .progress {
+            margin-bottom: 25px;
+            display: none;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #f0f0f0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .progress-text {
+            margin-top: 8px;
+            font-size: 13px;
+            color: #666;
+            text-align: center;
+        }
+
+        .results {
+            display: none;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .results-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .export-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-export {
+            padding: 8px 16px;
+            font-size: 13px;
+            background: white;
+            border: 2px solid #667eea;
+            color: #667eea;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-export:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .result-item {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin-bottom: 12px;
+            border-radius: 6px;
+            transition: transform 0.2s;
+        }
+
+        .result-item:hover {
+            transform: translateX(4px);
+        }
+
+        .result-item.error {
+            border-left-color: #dc3545;
+            background: #fff5f5;
+        }
+
+        .result-url {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 6px;
+            word-break: break-all;
+            font-size: 14px;
+        }
+
+        .result-stats {
+            display: flex;
+            gap: 20px;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .stat {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .stat-value {
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .error .stat-value {
+            color: #dc3545;
+        }
+
+        .error-message {
+            color: #dc3545;
+            font-size: 13px;
+            font-style: italic;
+        }
+
+        .summary {
+            background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .summary-item {
+            text-align: center;
+        }
+
+        .summary-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .summary-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: #1976D2;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                border-radius: 0;
+            }
+
+            .header {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .export-buttons {
+                flex-direction: column;
+            }
+
+            .results-header {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔍 Visible Text Word Counter</h1>
+            <p>Analyze word count from website content • Export to CSV/Excel</p>
+        </div>
+
+        <div class="content">
+            <div class="info-box">
+                <strong>How it works:</strong> Paste URLs below (one per line). This tool fetches each page, extracts only visible text content (excluding HTML tags, scripts, styles), and counts the words.
+            </div>
+
+            <div class="input-section">
+                <label for="urlInput">Enter URLs (one per line):</label>
+                <textarea 
+                    id="urlInput" 
+                    placeholder="https://example.com&#10;https://another-site.com&#10;https://yoursite.com/blog"
+                ></textarea>
+            </div>
+
+            <div class="button-group">
+                <button class="btn-primary" id="analyzeBtn">
+                    <span id="analyzeText">🚀 Analyze URLs</span>
+                </button>
+                <button class="btn-secondary" id="clearBtn">Clear</button>
+            </div>
+
+            <div class="progress" id="progress">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-text" id="progressText">Processing 0 of 0...</div>
+            </div>
+
+            <div class="results" id="results">
+                <div class="results-header">
+                    <div class="results-title">📊 Analysis Results</div>
+                    <div class="export-buttons">
+                        <button class="btn-export" id="exportCsv">📄 Export CSV</button>
+                        <button class="btn-export" id="exportExcel">📊 Export Excel</button>
+                    </div>
+                </div>
+
+                <div class="summary" id="summary"></div>
+                <div id="resultsList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let analysisResults = [];
+
+        document.getElementById('analyzeBtn').addEventListener('click', analyzeURLs);
+        document.getElementById('clearBtn').addEventListener('click', clearAll);
+        document.getElementById('exportCsv').addEventListener('click', exportCSV);
+        document.getElementById('exportExcel').addEventListener('click', exportExcel);
+
+        async function analyzeURLs() {
+            const input = document.getElementById('urlInput').value.trim();
+            if (!input) {
+                alert('Please enter at least one URL');
+                return;
+            }
+
+            const urls = input.split('\n').map(u => u.trim()).filter(u => u);
+            if (urls.length === 0) {
+                alert('No valid URLs found');
+                return;
+            }
+
+            // Reset
+            analysisResults = [];
+            document.getElementById('results').style.display = 'none';
+            document.getElementById('progress').style.display = 'block';
+            document.getElementById('analyzeBtn').disabled = true;
+            document.getElementById('analyzeText').textContent = '⏳ Analyzing...';
+
+            for (let i = 0; i < urls.length; i++) {
+                const url = urls[i];
+                updateProgress(i + 1, urls.length, url);
+
+                const result = await analyzeURL(url);
+                analysisResults.push(result);
+
+                // Delay between requests (1.2 seconds)
+                if (i < urls.length - 1) {
+                    await sleep(1200);
+                }
+            }
+
+            displayResults();
+            document.getElementById('progress').style.display = 'none';
+            document.getElementById('analyzeBtn').disabled = false;
+            document.getElementById('analyzeText').textContent = '🚀 Analyze URLs';
+        }
+
+        async function analyzeURL(url) {
+            try {
+                // Use a CORS proxy for demonstration (in production, you'd need a backend)
+                const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`;
+                
+                const response = await fetch(proxyUrl, {
+                    method: 'GET',
+                    headers: {
+                        'User-Agent': 'Mozilla/5.0 (compatible; VisibleTextWordCounter/1.0)'
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const html = await response.text();
+                const wordCount = extractAndCountWords(html);
+
+                return {
+                    url: url,
+                    wordCount: wordCount,
+                    status: 'Success',
+                    error: null
+                };
+
+            } catch (error) {
+                return {
+                    url: url,
+                    wordCount: 0,
+                    status: 'Error',
+                    error: error.message
+                };
+            }
+        }
+
+        function extractAndCountWords(html) {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+
+            // Remove script, style, noscript, head tags
+            ['script', 'style', 'noscript', 'head', 'meta', 'link'].forEach(tag => {
+                const elements = doc.querySelectorAll(tag);
+                elements.forEach(el => el.remove());
+            });
+
+            // Get visible text
+            const text = doc.body.textContent || '';
+            
+            // Clean and count words
+            const cleanText = text.replace(/\s+/g, ' ').trim();
+            if (!cleanText) return 0;
+            
+            return cleanText.split(/\s+/).filter(word => word.length > 0).length;
+        }
+
+        function updateProgress(current, total, url) {
+            const percent = (current / total) * 100;
+            document.getElementById('progressFill').style.width = percent + '%';
+            document.getElementById('progressText').textContent = 
+                `Processing ${current} of ${total}: ${url.substring(0, 50)}...`;
+        }
+
+        function displayResults() {
+            const resultsDiv = document.getElementById('results');
+            const listDiv = document.getElementById('resultsList');
+            const summaryDiv = document.getElementById('summary');
+
+            // Calculate summary stats
+            const totalURLs = analysisResults.length;
+            const successfulURLs = analysisResults.filter(r => r.status === 'Success').length;
+            const totalWords = analysisResults.reduce((sum, r) => sum + r.wordCount, 0);
+            const avgWords = successfulURLs > 0 ? Math.round(totalWords / successfulURLs) : 0;
+
+            // Display summary
+            summaryDiv.innerHTML = `
+                <div class="summary-grid">
+                    <div class="summary-item">
+                        <div class="summary-label">Total URLs</div>
+                        <div class="summary-value">${totalURLs}</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label">Successful</div>
+                        <div class="summary-value">${successfulURLs}</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label">Total Words</div>
+                        <div class="summary-value">${totalWords.toLocaleString()}</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label">Avg Words/Page</div>
+                        <div class="summary-value">${avgWords.toLocaleString()}</div>
+                    </div>
+                </div>
+            `;
+
+            // Display individual results
+            listDiv.innerHTML = analysisResults.map((result, index) => `
+                <div class="result-item ${result.status === 'Error' ? 'error' : ''}">
+                    <div class="result-url">${index + 1}. ${result.url}</div>
+                    <div class="result-stats">
+                        <div class="stat">
+                            <span>Words:</span>
+                            <span class="stat-value">${result.wordCount.toLocaleString()}</span>
+                        </div>
+                        <div class="stat">
+                            <span>Status:</span>
+                            <span class="stat-value">${result.status}</span>
+                        </div>
+                    </div>
+                    ${result.error ? `<div class="error-message">Error: ${result.error}</div>` : ''}
+                </div>
+            `).join('');
+
+            resultsDiv.style.display = 'block';
+        }
+
+        function exportCSV() {
+            const headers = ['URL', 'Visible_Word_Count', 'Status_Note'];
+            const rows = analysisResults.map(r => [
+                r.url,
+                r.wordCount,
+                r.error ? `Error: ${r.error}` : r.status
+            ]);
+
+            let csv = headers.join(',') + '\n';
+            rows.forEach(row => {
+                csv += row.map(field => `"${field}"`).join(',') + '\n';
+            });
+
+            downloadFile(csv, 'results_' + getTimestamp() + '.csv', 'text/csv');
+        }
+
+        function exportExcel() {
+            // Simple HTML table export (opens in Excel)
+            let html = '<table><thead><tr><th>URL</th><th>Visible_Word_Count</th><th>Status_Note</th></tr></thead><tbody>';
+            
+            analysisResults.forEach(r => {
+                html += `<tr><td>${r.url}</td><td>${r.wordCount}</td><td>${r.error ? 'Error: ' + r.error : r.status}</td></tr>`;
+            });
+            
+            html += '</tbody></table>';
+
+            downloadFile(html, 'results_' + getTimestamp() + '.xls', 'application/vnd.ms-excel');
+        }
+
+        function downloadFile(content, filename, type) {
+            const blob = new Blob([content], { type: type });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        }
+
+        function getTimestamp() {
+            const now = new Date();
+            return now.toISOString().slice(0, 16).replace('T', '_').replace(/:/g, '');
+        }
+
+        function clearAll() {
+            document.getElementById('urlInput').value = '';
+            document.getElementById('results').style.display = 'none';
+            analysisResults = [];
+        }
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+    </script>
+</body>
+</html>
